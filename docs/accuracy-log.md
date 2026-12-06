@@ -40,7 +40,7 @@
 
 ## Check 2 — Care Compare spot-check
 
-**Status: sheet ready for John (2026-12-06). Not yet done.**
+**2026-12-06, CMS release 2026-11-12: PASS. All 167 items match Care Compare (11 hospitals).** John checked each item on Care Compare; the comparison with our values was scripted.
 
 **The sample.** `src/spot_check_sample.py` picks 11 hospitals with a fixed random seed. The fill-in sheet is [spot-check.csv](spot-check.csv): 167 items, with our value next to a blank for Care Compare's value.
 - **Edge cases:**
@@ -55,7 +55,25 @@
 - Care Compare's page must say "Data last updated: November 12, 2026". If CMS has refreshed since then, the numbers won't match, and we re-download first.
 - Fill in `care_compare_value` and `match_yes_no` for each item. Note anything odd in `notes`.
 
-**Results:** _to be filled in._
+**Results.** [spot-check.csv](spot-check.csv) holds both columns side by side.
+
+| | Items | Match |
+|---|---|---|
+| Hospital percentages (11 topics × 10 hospitals) | 110 | 110 |
+| Completed surveys, response rate, star rating | 33 | 33 |
+| Survey footnote | 11 | 11 (4 footnoted: Care Compare value recorded as the footnote number; 7 with no footnote on either side) |
+| State and national averages | 12 | 12 |
+| Suppressed hospital shows no percentages | 1 | 1 |
+| **Total** | **167** | **167** |
+
+**What this confirms about the edge cases**
+- **Small hospital (footnote 10):** Care Compare shows its topic scores and no star rating, as our data does.
+- **Footnote 11 hospital:** scores and star rating shown; the footnote matches.
+- **Suppressed hospital (footnote 1):** no surveys, response rate or percentages on Care Compare. Our data keeps these empty, not zero.
+- **VA hospitals (2):** shown with scores, as in our data.
+- **State and national averages:** CMS's published figures match what Care Compare displays, which supports using them on the dashboard (see Check 1).
+
+**Limit.** Every value matched exactly, so this check found nothing to fix. It covers 11 hospitals, so it confirms the pipeline reads CMS's file correctly. The automated checks (Check 3) cover every row.
 
 ## Check 4 — Independent numbers check
 
