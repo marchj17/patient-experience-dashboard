@@ -33,7 +33,16 @@
   input, select { font: 400 14px/20px var(--sans); color: var(--ink); background: var(--card); border: 1px solid rgba(31, 27, 22, 0.16); border-radius: 8px; padding: 8px 12px; height: 40px; transition: border-color 150ms var(--ease); }
   input:hover, select:hover { border-color: rgba(31, 27, 22, 0.32); }
   input:focus-visible, select:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
-  #search { width: 320px; max-width: 80vw; }
+  #search { width: 360px; max-width: 80vw; }
+  .combo { position: relative; display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 16px; color: var(--ink-3); }
+  #results { position: absolute; top: 64px; left: 0; z-index: 10; width: max(100%, 440px); max-width: 92vw; max-height: 400px; overflow-y: auto;
+    margin: 0; padding: 4px; list-style: none; background: var(--card); border: 1px solid var(--hair); border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06); }
+  #results li { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 14px; line-height: 20px; color: var(--ink); }
+  #results li[aria-selected="true"] { background: var(--raised); }
+  #results li .hn { font-variant-caps: all-small-caps; letter-spacing: 0.02em; }
+  #results li .hn mark { background: none; color: var(--teal-ink); font-weight: 500; }
+  #results li .hp { color: var(--ink-3); font-size: 12px; white-space: nowrap; }
+  #results li.empty { cursor: default; color: var(--ink-3); }
 
   main { padding-top: 32px; padding-bottom: 64px; }
   .note { margin: 0 0 16px; }
@@ -105,10 +114,12 @@
       <div class="soft" id="source">Loading Medicare data</div>
     </div>
     <div class="controls">
-      <label>Hospital
-        <input id="search" list="hospital-list" placeholder="Search by name or city" autocomplete="off">
-      </label>
-      <datalist id="hospital-list"></datalist>
+      <div class="combo">
+        <label for="search">Hospital</label>
+        <input id="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="results"
+          placeholder="Search by name or city" autocomplete="off" spellcheck="false">
+        <ul id="results" role="listbox" aria-label="Matching hospitals" hidden></ul>
+      </div>
       <label>Compare with
         <select id="group">
           <option value="peer">Similar hospitals (same type and size)</option>
@@ -270,6 +281,60 @@ function render(h) {
     <div class="lists">${gapCard}${driverCard}</div>`;
 }
 
+// Type-ahead hospital search: every typed word must start a word of the name, city, state or CMS ID.
+// Names that start with the first word come first, then names containing a word that starts with it, then city or state matches.
+const MAX_RESULTS = 20;
+const words = s => s.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+function findHospitals(query) {
+  const q = words(query);
+  if (!q.length) return { list: [], total: 0 };
+  const hits = [];
+  for (const h of D.hospitals) {
+    const nameWords = words(h.name), all = [...nameWords, ...words(h.city), ...words(STATES[h.state] || ""), h.state.toLowerCase(), h.id.toLowerCase()];
+    if (!q.every(t => all.some(w => w.startsWith(t)))) continue;
+    const rank = nameWords[0].startsWith(q[0]) ? 0 : nameWords.some(w => w.startsWith(q[0])) ? 1 : 2;
+    hits.push([rank, h]);
+  }
+  hits.sort((a, b) => a[0] - b[0] || a[1].name.localeCompare(b[1].name));
+  return { list: hits.slice(0, MAX_RESULTS).map(x => x[1]), total: hits.length };
+}
+const highlight = (name, q) => esc(name).replace(new RegExp(`\\b(${q.map(t => t.replace(/[^a-z0-9]/g, "")).join("|")})`, "gi"), "<mark>$1</mark>");
+
+function setupSearch() {
+  const input = document.getElementById("search"), box = document.getElementById("results");
+  let list = [], active = -1;
+  const close = () => { box.hidden = true; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); active = -1; };
+  const setActive = k => {
+    active = k;
+    box.querySelectorAll("li[role=option]").forEach((li, j) => li.setAttribute("aria-selected", j === k ? "true" : "false"));
+    if (k >= 0) { input.setAttribute("aria-activedescendant", `opt-${k}`); box.querySelector(`#opt-${k}`).scrollIntoView({ block: "nearest" }); }
+  };
+  const choose = k => { if (list[k]) { pick(list[k].id, false); input.value = ""; close(); input.blur(); } };
+  input.addEventListener("input", () => {
+    const { list: found, total } = findHospitals(input.value), q = words(input.value);
+    list = found;
+    if (!q.length) return close();
+    box.innerHTML = found.length
+      ? found.map((h, k) => `<li id="opt-${k}" role="option" aria-selected="false" data-k="${k}"><span class="hn">${highlight(h.name, q)}</span>
+          <span class="hp">${esc(titleCase(h.city))}, ${esc(h.state)}${h.scores ? "" : " · no results"}</span></li>`).join("") +
+        (total > found.length ? `<li class="empty">${fmt(total)} matches. Keep typing to narrow the list</li>` : "")
+      : `<li class="empty">No hospital matches "${esc(input.value.trim())}"</li>`;
+    box.hidden = false; input.setAttribute("aria-expanded", "true");
+    setActive(found.length ? 0 : -1);
+  });
+  input.addEventListener("keydown", e => {
+    if (box.hidden) return;
+    if (e.key === "ArrowDown") { e.preventDefault(); setActive(Math.min(active + 1, list.length - 1)); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setActive(Math.max(active - 1, 0)); }
+    else if (e.key === "Enter") { e.preventDefault(); choose(active); }
+    else if (e.key === "Escape") close();
+  });
+  box.addEventListener("mousedown", e => e.preventDefault());  // keep focus in the input while clicking a result
+  box.addEventListener("click", e => { const li = e.target.closest("li[role=option]"); if (li) choose(+li.dataset.k); });
+  box.addEventListener("mousemove", e => { const li = e.target.closest("li[role=option]"); if (li && +li.dataset.k !== active) setActive(+li.dataset.k); });
+  input.addEventListener("blur", close);
+}
+
 function pick(id, random) {
   const h = D.hospitals.find(x => x.id === id);
   if (!h) return;
@@ -293,12 +358,7 @@ fetch("data.json").then(r => r.json()).then(data => {
     `A hospital's score often moves ${sdLo} to ${sdHi} points from one year to the next by chance, so small changes may mean little.`;
   document.getElementById("foot-source").textContent = `Source: Centers for Medicare & Medicaid Services (CMS), ` +
     `"${D.meta.dataset.replace(/^.*?: /, "")}," released ${longDate(new Date(D.meta.release + "T00:00"))}.`;
-  document.getElementById("hospital-list").innerHTML = D.hospitals
-    .map(h => `<option value="${esc(h.name)}, ${esc(titleCase(h.city))}, ${esc(h.state)} (${esc(h.id)})">`).join("");
-  document.getElementById("search").addEventListener("change", e => {
-    const m = e.target.value.match(/\(([^()]+)\)\s*$/);
-    if (m) pick(m[1], false);
-  });
+  setupSearch();
   document.getElementById("group").addEventListener("change", () => pick(location.hash.slice(1), false));
   const fromLink = location.hash.slice(1);
   if (D.hospitals.some(h => h.id === fromLink)) pick(fromLink, false);
