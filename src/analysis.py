@@ -23,6 +23,7 @@ TOPICS = {  # top-box measure ID -> plain-English label (official names in docs/
     "H_HSP_RATING_9_10": "Rated the hospital 9 or 10",
     "H_RECMND_DY": "Would definitely recommend",
 }
+OUTCOMES = {"H_HSP_RATING_9_10", "H_RECMND_DY"}  # headline outcomes, not ranked as gaps
 MIN_PEERS = 30
 BANDS = ([0, 99, 299, float("inf")], ["fewer than 100 surveys", "100-299 surveys", "300+ surveys"])
 
@@ -65,6 +66,11 @@ d["state_n"] = d.groupby(["state", "measure_id"])["value"].transform("size")
 d["state_pct"] = percentile(["state", "measure_id"])
 d["nation_pct"] = percentile(["measure_id"])
 
+# Gap rank among the 9 care topics: lowest peer percentile first; ties -> furthest below peer mean, then measure ID.
+d["vs_peer_mean"] = (d["value"] - d["peer_mean"]).round(1)
+care = d[~d["measure_id"].isin(OUTCOMES)].sort_values(["facility_id", "peer_pct", "vs_peer_mean", "measure_id"])
+d["gap_rank"] = care.groupby("facility_id").cumcount() + 1  # aligns on index; outcomes stay empty
+
 state_avg = cms_state.set_index(["State", "HCAHPS Measure ID"])["HCAHPS Answer Percent"]
 d["state_avg_cms"] = pd.to_numeric(state_avg.reindex(pd.MultiIndex.from_frame(d[["state", "measure_id"]])).values,
                                    errors="coerce")
@@ -72,7 +78,7 @@ d["nation_avg_cms"] = pd.to_numeric(d["measure_id"].map(cms_nat.set_index("HCAHP
 
 cols = ["facility_id", "measure_id", "topic", "value", "footnote", "survey_footnote", "completed_surveys",
         "state", "state_avg_cms", "state_n", "state_pct", "peer_group", "peer_n", "peer_mean", "peer_pct",
-        "nation_avg_cms", "nation_pct"]
+        "vs_peer_mean", "gap_rank", "nation_avg_cms", "nation_pct"]
 d[cols].to_csv(proc / "topbox.csv", index=False)
 print(f"topbox.csv: {len(d):,} rows ({len(hosp):,} hospitals x {len(TOPICS)} topics)")
 print("peer groups used:\n" + hosp["peer_group"].value_counts().to_string())

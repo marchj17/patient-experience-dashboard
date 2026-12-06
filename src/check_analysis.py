@@ -37,6 +37,16 @@ for r in random.sample(rows, 200):
         "nation_pct": pct(same_topic),
         "state_avg_cms": state_cms[(r["state"], r["measure_id"])],
     }
+    expected["vs_peer_mean"] = round(v - float(r["peer_mean"]), 1)
+    if r["measure_id"] in ("H_HSP_RATING_9_10", "H_RECMND_DY"):
+        if r["gap_rank"] != "":
+            failures += 1
+            print(f"MISMATCH {r['facility_id']} {r['measure_id']}: outcome measure has a gap rank")
+    else:
+        mine = [x for x in rows if x["facility_id"] == r["facility_id"]
+                and x["measure_id"] not in ("H_HSP_RATING_9_10", "H_RECMND_DY")]
+        mine.sort(key=lambda x: (float(x["peer_pct"]), float(x["vs_peer_mean"]), x["measure_id"]))
+        expected["gap_rank"] = [x["measure_id"] for x in mine].index(r["measure_id"]) + 1
     for k, want in expected.items():
         got = r[k]
         if k == "state_avg_cms":

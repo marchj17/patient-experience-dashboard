@@ -29,3 +29,16 @@ Every hospital with published results (3,940 in the 2026-11-12 release) is compa
 Percentile = (peers scoring lower + half of peers scoring the same) ÷ peers × 100, with the hospital itself counted in the group.
 Ties count as half because top-box scores are whole numbers and ties are common.
 Read "72nd percentile among acute care hospitals with 300+ surveys" as: scored higher than about 72% of that group, counting ties as half.
+
+## Biggest gaps (decided 2026-12-06)
+- **What's ranked:** only the 9 care topics. "Rated the hospital 9 or 10" and "Would definitely recommend" are headline outcomes, not gaps, because they are results of care rather than something a CMO acts on directly.
+- **How they're ranked:** by peer percentile, lowest first (`gap_rank` 1–9 in `topbox.csv`).
+  - Ties go to the topic furthest below the peer mean in points, then to measure ID so the order is stable.
+- **Wording:** a topic is only called a "gap" if it is below the peer median (peer percentile under 50).
+  - In this release, 589 hospitals have no care topic below their peer median. For them the dashboard should say "no topic below peers" rather than list strengths as gaps.
+
+**Known limit: small differences on narrow topics.** Most hospitals sit within a few points of each other on some topics.
+- *Example:* among acute care hospitals with 300+ surveys, the middle half of hospitals spans only 5 points on "Doctors communicated well" and "Got discharge information".
+- *Effect:* near the median, one score point is worth 6–12 percentile points depending on the topic.
+- *Why it matters:* a hospital 2 points below its peers can rank 20–25 percentiles lower, and 2 points is within normal survey noise for a few hundred surveys.
+- **Status:** open decision for John: whether, and how, to mark small differences as "about the same as peers".
