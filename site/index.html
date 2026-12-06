@@ -4,78 +4,109 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Patient experience scorecard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root {
     color-scheme: light;
-    --navy: #0e3d7e; --blue: #257de0; --blue-ink: #1757ac; --blue-soft: #e3eefc;
-    --orange: #f47230; --orange-ink: #9a3d10; --orange-soft: #fdece3;
-    --ink: #1b2433; --muted: #5a6475; --line: #e3e7ee; --track: #e6eaf0; --bg: #f3f5f9; --card: #fff;
+    --paper: #f7f4ee; --card: #fdfbf7; --raised: #efe9df; --hair: rgba(31, 27, 22, 0.08);
+    --ink: #1f1b16; --ink-2: #5e554a; --ink-3: #7b7266;
+    --band: #e4ddd1; --tick: #7b7266;
+    --teal: #008c7e; --teal-ink: #0e6b63; --brick: #c2410c;
+    --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
-  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
-  header { background: var(--navy); color: #fff; padding: 28px 0 22px; }
-  header h1 { font-size: 26px; font-weight: 650; margin: 0 0 4px; }
-  header p { margin: 0; color: #c9d8f0; font-size: 14px; }
-  .controls { display: flex; gap: 14px; flex-wrap: wrap; align-items: end; margin-top: 18px; }
-  .controls label { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: #c9d8f0; }
-  input, select { font: inherit; padding: 9px 12px; border: 0; border-radius: 8px; background: #fff; color: var(--ink); }
-  #search { width: min(480px, 88vw); }
-  main { padding: 22px 0 48px; }
-  .note { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
-  h2.name { font-size: 22px; margin: 0 0 8px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-  .chip { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--muted); }
-  .chip b { color: var(--ink); font-weight: 600; }
-  .stars { color: #d28e05; letter-spacing: 1px; }
-  .banner { background: #fff6e0; border-left: 4px solid #f2a600; border-radius: 0; padding: 10px 14px; font-size: 14px; margin: 0 0 10px; }
-  .grid { display: grid; gap: 14px; margin-bottom: 14px; }
-  .g2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
-  .card h3 { font-size: 16px; margin: 0 0 4px; }
-  .card .sub { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
-  .hero-num { font-size: 44px; font-weight: 700; color: var(--navy); line-height: 1.1; }
-  .hero-num small { font-size: 15px; font-weight: 400; color: var(--muted); margin-left: 6px; }
-  .rank-text { font-size: 15px; margin: 8px 0 0; }
-  .rank-text b { color: var(--blue-ink); }
-  .pbar { position: relative; height: 10px; background: var(--track); border-radius: 5px; margin-top: 10px; }
-  .pbar .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--blue); border-radius: 5px; }
-  .pbar .mid { position: absolute; left: 50%; top: -4px; bottom: -4px; width: 2px; background: #9aa5b6; }
-  .pscale { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 3px; }
-  .item { padding: 12px 0; border-top: 1px solid var(--line); }
-  .item:first-of-type { border-top: 0; padding-top: 0; }
-  .item .t { font-weight: 600; }
-  .item .d { color: var(--muted); font-size: 13px; }
-  .pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
-  .pill.below { background: var(--orange-soft); color: var(--orange-ink); }
-  .pill.above { background: var(--blue-soft); color: var(--blue-ink); }
-  .fine { color: var(--muted); font-size: 12px; margin: 12px 0 0; }
-  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-  th { font-size: 12px; font-weight: 600; color: var(--muted); text-align: left; padding: 0 8px 8px; vertical-align: bottom; }
-  td { padding: 9px 8px; border-top: 1px solid var(--line); font-size: 14px; vertical-align: middle; }
-  tr.split td { border-top: 2px solid #c3cad6; }
-  .r { text-align: right; font-variant-numeric: tabular-nums; }
-  .div { position: relative; height: 18px; }
-  .div .zero { position: absolute; left: 50%; top: -6px; bottom: -6px; width: 1px; background: #9aa5b6; }
-  .div .bar { position: absolute; top: 3px; height: 12px; border-radius: 3px; }
-  .axis { display: flex; justify-content: space-between; font-weight: 400; }
-  .pos { color: var(--blue-ink); } .neg { color: var(--orange-ink); }
-  .tag { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #eceff4; color: var(--muted); white-space: nowrap; }
-  abbr { text-decoration: none; border-bottom: 1px dotted #9aa5b6; cursor: help; }
-  footer { border-top: 1px solid var(--line); margin-top: 22px; padding-top: 14px; color: var(--muted); font-size: 13px; }
-  footer h3 { font-size: 14px; color: var(--ink); margin: 0 0 6px; }
-  footer p { margin: 0 0 6px; }
-  @media (max-width: 760px) { .col-bar, .col-since { display: none; } .hero-num { font-size: 36px; } table { table-layout: auto; } td.r { white-space: nowrap; } }
+  body { margin: 0; font: 400 14px/20px var(--sans); color: var(--ink); background: var(--paper); }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .muted { color: var(--ink-3); }
+  .soft { color: var(--ink-2); }
+
+  header { border-bottom: 1px solid var(--hair); }
+  header .wrap { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; justify-content: space-between; padding-top: 20px; padding-bottom: 20px; }
+  .brand { font-size: 16px; font-weight: 500; line-height: 24px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px; }
+  .controls label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 16px; color: var(--ink-3); }
+  input, select { font: 400 14px/20px var(--sans); color: var(--ink); background: var(--card); border: 1px solid rgba(31, 27, 22, 0.16); border-radius: 8px; padding: 8px 12px; height: 40px; transition: border-color 150ms var(--ease); }
+  input:hover, select:hover { border-color: rgba(31, 27, 22, 0.32); }
+  input:focus-visible, select:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+  #search { width: 320px; max-width: 80vw; }
+
+  main { padding-top: 32px; padding-bottom: 64px; }
+  .note { margin: 0 0 16px; }
+  h1 { font-size: 24px; line-height: 32px; font-weight: 500; margin: 0 0 4px; font-variant-caps: all-small-caps; letter-spacing: 0.02em; }
+  .meta { color: var(--ink-2); margin: 0 0 16px; }
+  .stars { color: var(--ink-2); letter-spacing: 1px; }
+  .caution { background: var(--raised); border-radius: 8px; padding: 12px 16px; margin: 0 0 12px; }
+
+  .card { background: var(--card); border: 1px solid var(--hair); border-radius: 16px; padding: 24px; }
+  .card h2 { font-size: 16px; line-height: 24px; font-weight: 500; margin: 0; }
+  .card .sub { color: var(--ink-2); margin: 4px 0 16px; }
+  .top { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 24px; margin-top: 24px; }
+  .figures { display: grid; gap: 24px; align-content: start; }
+  .figure .label { color: var(--ink-2); }
+  .figure .big { font-size: 56px; line-height: 64px; font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; margin: 8px 0 12px; }
+  .figure .rank { margin: 12px 0 4px; }
+  .figure .rank b, .rank-in { color: var(--teal-ink); font-weight: 500; }
+
+  .track { position: relative; height: 24px; }
+  .track .grid { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--hair); }
+  .track .bandx { position: absolute; top: 6px; height: 12px; background: var(--band); border-radius: 4px; }
+  .track .avg { position: absolute; top: 2px; width: 2px; height: 20px; margin-left: -1px; background: var(--tick); }
+  .track .dot { position: absolute; top: 6px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 2px var(--card); }
+  .track .dot.low { background: var(--card); border: 3px solid var(--brick); }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 20px; color: var(--ink-2); margin: 0 0 16px; }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .key { display: inline-block; position: relative; }
+
+  .rows { display: grid; }
+  .row { display: grid; grid-template-columns: minmax(160px, 1.1fr) minmax(200px, 2fr) 56px 88px 120px; gap: 16px; align-items: center; min-height: 44px; padding: 4px 8px; margin: 0 -8px; border-radius: 8px; transition: background-color 150ms var(--ease); }
+  .row:not(.axis):hover { background: var(--raised); }
+  .row.axis { min-height: 24px; color: var(--ink-3); font-size: 12px; line-height: 16px; }
+  .row .r { text-align: right; }
+  .row .lowtext { display: block; color: var(--brick); font-size: 12px; line-height: 16px; }
+  .group-label { color: var(--ink-3); font-size: 12px; line-height: 16px; padding: 16px 0 4px; border-top: 1px solid var(--hair); margin-top: 8px; }
+  .axis .track span { position: absolute; transform: translateX(-50%); }
+  .topic { cursor: help; }
+  .tag { font-size: 12px; line-height: 16px; padding: 2px 8px; border-radius: 4px; background: var(--raised); color: var(--ink-2); white-space: nowrap; }
+
+  .lists { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; margin-top: 24px; }
+  .list-row { display: grid; gap: 12px; align-items: center; min-height: 40px; border-top: 1px solid var(--hair); }
+  .gaps .list-row { grid-template-columns: 20px minmax(0, 1fr) 48px 140px 88px; }
+  .drivers .list-row { grid-template-columns: minmax(0, 1fr) 160px; }
+  .fine { color: var(--ink-3); font-size: 12px; line-height: 16px; margin: 12px 0 0; }
+
+  footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--hair); color: var(--ink-2); max-width: 760px; }
+  footer h2 { font-size: 14px; font-weight: 500; color: var(--ink); margin: 0 0 8px; }
+  footer p { margin: 0 0 8px; }
+
+  @media (max-width: 960px) {
+    .top, .lists { grid-template-columns: minmax(0, 1fr); }
+    .figures { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .row { grid-template-columns: minmax(0, 1fr) 56px 80px; grid-template-areas: "topic score rank" "track track track"; row-gap: 4px; padding-top: 8px; padding-bottom: 8px; }
+    .row > :nth-child(1) { grid-area: topic; } .row > :nth-child(2) { grid-area: track; } .row > :nth-child(3) { grid-area: score; } .row > :nth-child(4) { grid-area: rank; }
+    .row > :nth-child(5) { display: none; }
+    .row.axis > :nth-child(1) { display: none; }
+    .gaps .list-row { grid-template-columns: 20px minmax(0, 1fr) 48px 80px; } .gaps .list-row > :nth-child(4) { display: none; }
+    .figure .big { font-size: 40px; line-height: 48px; }
+  }
 </style>
 </head>
 <body>
 <header>
   <div class="wrap">
-    <h1>Patient experience scorecard</h1>
-    <p id="source">Loading Medicare data…</p>
+    <div>
+      <div class="brand">Patient experience scorecard</div>
+      <div class="soft" id="source">Loading Medicare data</div>
+    </div>
     <div class="controls">
       <label>Hospital
-        <input id="search" list="hospital-list" placeholder="Search by hospital name or city" autocomplete="off">
+        <input id="search" list="hospital-list" placeholder="Search by name or city" autocomplete="off">
       </label>
       <datalist id="hospital-list"></datalist>
       <label>Compare with
@@ -90,12 +121,13 @@
 </header>
 
 <main class="wrap">
-  <p class="note" id="random-note" hidden>Showing a randomly chosen hospital. Search to pick another.</p>
+  <p class="note muted" id="random-note" hidden>Showing a randomly chosen hospital. Search to pick another.</p>
   <section id="hospital" aria-live="polite"></section>
 
   <footer>
-    <h3>About this data</h3>
+    <h2>About this data</h2>
     <p>Each score is the share of patients who gave the best possible answer, such as "always" or "yes, definitely."</p>
+    <p>The grey band shows the middle half of the comparison group: a quarter of those hospitals score below it and a quarter above. When the band is narrow, a small gap in points can still mean a big difference in rank.</p>
     <p>"Higher than 54 of every 100" means the hospital scored above 54% of the hospitals it's compared with. Hospitals with the same score count as half above, half below.</p>
     <p>"Similar hospitals" are the same type of hospital with a similar number of completed surveys. State and national averages are Medicare's own published figures.</p>
     <p id="foot-since"></p>
@@ -109,13 +141,12 @@
 let D, M;  // data.json, measures
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = n => n.toLocaleString("en-US");
-const minus = "−";
-const signed = (x, dp) => (x > 0 ? "+" : x < 0 ? minus : "") + Math.abs(x).toFixed(dp);
 const longDate = d => d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 const mdy = s => { const [m, d, y] = s.split("/").map(Number); return new Date(y, m - 1, d); };
 const fnText = codes => codes ? String(codes).split(", ").map(c => D.footnotes[c] || ("Footnote " + c)).join(" ") : "";
 const titleCase = s => s.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());  // CMS city names are all caps
 const of100 = p => Math.min(p, 99);  // the top hospital's percentile rounds to 100; it still can't beat itself
+const pct = v => `${v}%`;
 
 const STATES = { AK: "Alaska", AL: "Alabama", AR: "Arkansas", AS: "American Samoa", AZ: "Arizona", CA: "California", CO: "Colorado",
   CT: "Connecticut", DC: "Washington, D.C.", DE: "Delaware", FL: "Florida", GA: "Georgia", GU: "Guam", HI: "Hawaii", IA: "Iowa",
@@ -135,103 +166,108 @@ const BANDS = { "fewer than 100 surveys": "fewer than 100 completed surveys", "1
 const peerDesc = pg => { const [t, band] = pg.split(", "); const noun = (TYPES[t] || [t, t])[1];
   return band === "all sizes" ? `${noun} of all sizes` : `${noun} with ${BANDS[band] || band}`; };
 
-// The comparison group chosen in the menu: names, size, and the per-topic percentile, average and gap rank.
+// The comparison group chosen in the menu: names, size, and per-topic percentile, average, typical range and gap rank.
 function group(h, kind) {
   const st = STATES[h.state] || h.state;
-  if (kind === "peer") return { noun: "similar hospitals", desc: peerDesc(h.peer_group), n: h.peer_n, avgName: "similar hospitals' average",
-    pct: i => h.scores[i].peer_pct, avg: i => h.scores[i].peer_avg, gap: i => h.scores[i].gap_peer };
-  if (kind === "state") return { noun: `hospitals in ${st}`, desc: `hospitals in ${st}`, n: h.state_n, avgName: `${st} average`,
-    pct: i => h.scores[i].state_pct, avg: i => D.state_avg[h.state]?.[i] ?? null, gap: i => h.scores[i].gap_state };
-  return { noun: "U.S. hospitals", desc: "hospitals across the U.S.", n: D.meta.hospitals_with_results, avgName: "U.S. average",
-    pct: i => h.scores[i].nation_pct, avg: i => D.nation_avg[i], gap: i => h.scores[i].gap_nation };
+  if (kind === "peer") return { noun: "similar hospitals", desc: peerDesc(h.peer_group), n: h.peer_n,
+    pct: i => h.scores[i].peer_pct, avg: i => h.scores[i].peer_avg, band: i => D.bands.peer[h.peer_group][i], gap: i => h.scores[i].gap_peer };
+  if (kind === "state") return { noun: `hospitals in ${st}`, desc: `hospitals in ${st}`, n: h.state_n,
+    pct: i => h.scores[i].state_pct, avg: i => D.state_avg[h.state]?.[i] ?? null, band: i => D.bands.state[h.state][i], gap: i => h.scores[i].gap_state };
+  return { noun: "U.S. hospitals", desc: "hospitals across the U.S.", n: D.meta.hospitals_with_results,
+    pct: i => h.scores[i].nation_pct, avg: i => D.nation_avg[i], band: i => D.bands.nation[i], gap: i => h.scores[i].gap_nation };
 }
-
-// A 0-100 bar showing how many of every 100 comparison hospitals this one scores higher than.
-const pbar = (p, noun, scale = true) => `<div class="pbar" role="img" aria-label="Higher than ${of100(p)} of every 100 ${esc(noun)}">
-    <div class="fill" style="width:${p}%"></div><span class="mid"></span></div>` +
-  (scale ? `<div class="pscale"><span>Lowest</span><span>Middle</span><span>Highest</span></div>` : "");
 
 function render(h) {
   const el = document.getElementById("hospital");
   const kind = document.getElementById("group").value;
-  document.querySelector('#group option[value="state"]').textContent = `Hospitals in ${STATES[h.state] || h.state}`;
-  const type = (TYPES[h.type] || [h.type])[0];
-  const stars = h.star != null
-    ? `<span class="chip">Medicare star rating <span class="stars" aria-hidden="true">${"★".repeat(h.star)}${"☆".repeat(5 - h.star)}</span> <b>${h.star} of 5</b></span>`
-    : `<span class="chip">No Medicare star rating</span>`;
-  const banners = [];
+  const place = STATES[h.state] || h.state;
+  document.querySelector('#group option[value="state"]').textContent = `Hospitals in ${place}`;
+  const meta = [`${titleCase(h.city)}, ${place}`, (TYPES[h.type] || [h.type])[0]];
+  if (h.surveys != null) {
+    meta.push(`${fmt(h.surveys)} patients answered (${h.response_rate}% of those asked)`);
+    meta.push(h.star != null ? `Medicare star rating <span class="stars" aria-label="${h.star} of 5 stars">${"★".repeat(h.star)}${"☆".repeat(5 - h.star)}</span> ${h.star} of 5`
+      : "No Medicare star rating");
+  }
+  const cautions = [];
   if (h.surveys != null && h.surveys < 100)
-    banners.push(`Only ${fmt(h.surveys)} patients answered the survey. With so few answers, these scores can swing a lot by chance.`);
-  if (h.footnote) banners.push("Medicare's note: " + fnText(h.footnote));
-  const head = `<h2 class="name">${esc(h.name)}</h2><div class="chips">
-      <span class="chip">${esc(titleCase(h.city))}, ${esc(STATES[h.state] || h.state)}</span><span class="chip">${esc(type)}</span>` +
-    (h.surveys != null ? `<span class="chip"><b>${fmt(h.surveys)}</b> patients answered (${h.response_rate}% of those asked)</span>${stars}` : "") +
-    `</div>` + banners.map(b => `<div class="banner">${esc(b)}</div>`).join("");
+    cautions.push(`Only ${fmt(h.surveys)} patients answered the survey. With so few answers, these scores can swing a lot by chance.`);
+  if (h.footnote) cautions.push("Medicare's note: " + fnText(h.footnote));
+  const head = `<h1>${esc(h.name)}</h1><p class="meta">${meta.map((m, k) => k < 3 ? esc(m) : m).join(" · ")}</p>` +
+    cautions.map(c => `<div class="caution">${esc(c)}</div>`).join("");
 
   if (!h.scores) {
-    el.innerHTML = head + `<div class="card"><h3>No survey results for this period</h3>
-      <p class="sub" style="margin:0">Medicare didn't publish patient survey results for this hospital for ${esc(D.meta.periodText)}.</p></div>`;
+    el.innerHTML = head + `<div class="card" style="margin-top:24px"><h2>No survey results for this period</h2>
+      <p class="sub" style="margin-bottom:0">Medicare didn't publish patient survey results for this hospital for ${esc(D.meta.periodText)}</p></div>`;
     return;
   }
 
   const g = group(h, kind), S = h.scores, idx = id => M.findIndex(m => m.id === id);
   const rec = idx("H_RECMND_DY"), rate = idx("H_HSP_RATING_9_10");
   const care = M.map((m, i) => i).filter(i => !M[i].outcome).sort((a, b) => g.gap(a) - g.gap(b));
-  const avgLine = i => g.avg(i) == null ? "No published average to compare with" : `Average for ${g.noun}: ${g.avg(i)}%`;
-  const rankLine = i => `Higher than <b>${of100(g.pct(i))} of every 100</b> ${esc(g.noun)}`;
-  const diffText = i => { if (g.avg(i) == null) return ""; const d = S[i].value - g.avg(i);
-    return d === 0 ? "the same as average" : `${Math.abs(d).toFixed(1)} points ${d > 0 ? "above" : "below"} average`; };
+  const low = i => S[i].value < g.band(i)[0];
+  const diffText = i => { if (g.avg(i) == null) return "no average to compare"; const d = S[i].value - g.avg(i);
+    return d === 0 ? "same as average" : `${Math.abs(d).toFixed(1)} pts ${d > 0 ? "above" : "below"} average`; };
+  const describe = i => `This hospital ${pct(S[i].value)}. Middle half of ${g.noun}: ${pct(g.band(i)[0])} to ${pct(g.band(i)[1])}.` +
+    (g.avg(i) != null ? ` Average: ${pct(g.avg(i))}.` : "");
 
-  // Headline: the two overall measures
-  const hero = (i, label) => `<div class="card"><h3>${label}</h3>
-      <div class="hero-num">${S[i].value}%<small>of patients</small></div>
-      ${pbar(g.pct(i), g.noun)}
-      <p class="rank-text">${rankLine(i)}</p>
-      <p class="sub" style="margin:2px 0 0">${esc(avgLine(i))}</p></div>`;
+  // One scale for every track on the screen, so bands and dots can be compared across topics
+  const all = [rec, rate, ...care].flatMap(i => [S[i].value, ...g.band(i), g.avg(i)]).filter(v => v != null);
+  const lo = Math.floor(Math.min(...all) / 10) * 10, hi = Math.max(lo + 20, Math.ceil(Math.max(...all) / 10) * 10);
+  const step = hi - lo > 50 ? 20 : 10, ticks = []; for (let v = lo; v <= hi; v += step) ticks.push(v);
+  const x = v => `${((v - lo) / (hi - lo) * 100).toFixed(2)}%`;
+  const track = (i, grid = true) => `<div class="track" role="img" aria-label="${esc(describe(i))}" title="${esc(describe(i))}">` +
+    (grid ? ticks.map(v => `<span class="grid" style="left:${x(v)}"></span>`).join("") : "") +
+    `<span class="bandx" style="left:${x(g.band(i)[0])};width:calc(${x(g.band(i)[1])} - ${x(g.band(i)[0])})"></span>` +
+    (g.avg(i) != null ? `<span class="avg" style="left:${x(g.avg(i))}"></span>` : "") +
+    `<span class="dot${low(i) ? " low" : ""}" style="left:${x(S[i].value)}"></span></div>`;
 
-  // Furthest behind: care topics in the bottom half of the group, lowest first
+  // The two overall measures, as figures
+  const figure = (i, label) => `<div class="card figure"><div class="label">${label}</div>
+      <div class="big">${pct(S[i].value)}</div>${track(i, false)}
+      <p class="rank">Higher than <b>${of100(g.pct(i))} of every 100</b> ${esc(g.noun)}</p>
+      <div class="muted">${g.avg(i) != null ? `Average ${pct(g.avg(i))} · ` : ""}middle half ${pct(g.band(i)[0])} to ${pct(g.band(i)[1])}</div></div>`;
+
+  // The main chart: every topic against the comparison group's typical range
+  const since = i => !M[i].comparable ? `<span class="tag" title="Medicare changed this question in 2025, so it can't be compared with 2024">Question changed</span>`
+    : S[i].change == null ? `<span class="tag" title="Medicare didn't publish a 2024 result for this hospital">No 2024 data</span>`
+    : S[i].change === 0 ? `<span class="soft">No change</span>`
+    : `<span class="soft num">${S[i].change > 0 ? "▲" : "▼"} ${Math.abs(S[i].change)} ${Math.abs(S[i].change) === 1 ? "pt" : "pts"}</span>`;
+  const row = i => `<div class="row"><div><span class="topic" title="Medicare's survey question: ${esc(M[i].official)}">${esc(M[i].label)}</span></div>
+      ${track(i)}<div class="r num">${pct(S[i].value)}</div>
+      <div class="r"><span class="num">${of100(g.pct(i))} of 100</span>${low(i) ? `<span class="lowtext">Below the band</span>` : ""}</div>
+      <div class="r">${since(i)}</div></div>`;
+  const keyTrack = `<span class="track key" style="width:40px;height:16px" aria-hidden="true"><span class="bandx" style="left:0;width:40px;top:2px"></span></span>`;
+  const chart = `<div class="card"><h2>Where this hospital sits among ${esc(g.noun)}</h2>
+      <p class="sub">Compared with ${esc(g.desc)} (${fmt(g.n)} hospitals). Care topics are listed from lowest rank to highest</p>
+      <div class="legend"><span>${keyTrack} Middle half of ${esc(g.noun)}</span>
+        <span><span class="key" style="width:2px;height:16px;background:var(--tick)"></span> Their average</span>
+        <span><span class="key" style="width:12px;height:12px;border-radius:50%;background:var(--teal)"></span> This hospital</span>
+        <span><span class="key" style="width:12px;height:12px;border-radius:50%;border:3px solid var(--brick)"></span> This hospital, below the band</span></div>
+      <div class="rows">
+        <div class="row axis"><div></div><div class="track" style="height:16px">${ticks.map(v => `<span style="left:${x(v)}" class="num">${v}%</span>`).join("")}</div>
+          <div class="r">Score</div><div class="r">Higher than</div><div class="r">Since ${D.meta.priorYear}</div></div>
+        ${row(rec)}${row(rate)}<div class="group-label">Care topics, lowest rank first</div>${care.map(row).join("")}</div>
+      ${[...new Set(S.map(s => s.footnote).filter(Boolean))].map(c => `<p class="fine">Medicare's note on these scores: ${esc(fnText(c))}</p>`).join("")}</div>`;
+
+  // Where it trails most: care topics in the bottom half of the group, lowest first
   const gaps = care.filter(i => g.pct(i) < 50).slice(0, 3);
-  const gapCard = `<div class="card"><h3>Where it trails ${esc(g.noun)} most</h3>
-      <p class="sub">Topics where this hospital ranks lowest, compared with ${esc(g.desc)} (${fmt(g.n)} hospitals).</p>` +
-    (gaps.length ? gaps.map(i => `<div class="item"><div class="t">${esc(M[i].label)}</div>
-        <div class="d">${S[i].value}% of patients · ${diffText(i)}</div>${pbar(g.pct(i), g.noun, false)}
-        <div class="d" style="margin-top:4px">${rankLine(i)}</div></div>`).join("")
-      : `<p style="margin:0">None. On every topic, this hospital is in the top half of ${esc(g.noun)}.</p>`) + `</div>`;
+  const gapCard = `<div class="card gaps"><h2>Where it trails ${esc(g.noun)} most</h2>
+      <p class="sub">The care topics where this hospital ranks lowest</p>` +
+    (gaps.length ? gaps.map((i, k) => `<div class="list-row"><span class="num muted">${k + 1}</span><span>${esc(M[i].label)}</span>
+        <span class="num">${pct(S[i].value)}</span><span class="soft">${diffText(i)}</span><span class="num" style="text-align:right">${of100(g.pct(i))} of 100</span></div>`).join("")
+      : `<p style="margin:0">None. On every care topic, this hospital is in the top half of ${esc(g.noun)}</p>`) + `</div>`;
 
   // What patients care about most: topics that move most closely with "would recommend" across hospitals
   const top = D.drivers["Would definitely recommend"].slice(0, 3);
-  const driverCard = `<div class="card"><h3>What patients care about most</h3>
-      <p class="sub">Across ${fmt(D.drivers_n)} hospitals, the ones that score well on these topics are usually the ones patients recommend. How this hospital does on each:</p>` +
-    top.map(d => { const i = idx(d.id); return `<div class="item">
-        <div class="t"><abbr title="Correlation with 'would definitely recommend' across hospitals: r = ${d.r.toFixed(2)}">${esc(M[i].label)}</abbr></div>
-        ${pbar(g.pct(i), g.noun, false)}<div class="d" style="margin-top:4px">${rankLine(i)}</div></div>`; }).join("") +
-    `<p class="fine">A pattern across hospitals, not proof of cause.</p></div>`;
+  const driverCard = `<div class="card drivers"><h2>What patients care about most</h2>
+      <p class="sub">Across ${fmt(D.drivers_n)} hospitals, the ones that do well on these topics are usually the ones patients recommend</p>` +
+    top.map(d => { const i = idx(d.id); return `<div class="list-row">
+        <span class="topic" title="Correlation with 'would definitely recommend' across hospitals: r = ${d.r.toFixed(2)}">${esc(M[i].label)}</span>
+        <span style="text-align:right">This hospital <span class="num rank-in">${of100(g.pct(i))} of 100</span></span></div>`; }).join("") +
+    `<p class="fine">A pattern across hospitals, not proof of cause</p></div>`;
 
-  // Every topic: points above or below the comparison group's average, on one shared scale
-  const diffs = [rec, rate, ...care].map(i => g.avg(i) == null ? 0 : Math.abs(S[i].value - g.avg(i)));
-  const scale = Math.max(5, Math.ceil(Math.max(...diffs)));
-  const bar = i => { if (g.avg(i) == null) return `<span class="tag">No average</span>`;
-    const d = S[i].value - g.avg(i), w = Math.abs(d) / scale * 50;
-    return `<div class="div" role="img" title="${S[i].value}% vs ${esc(g.avgName)} ${g.avg(i)}%" aria-label="${diffText(i)}"><span class="zero"></span>
-      <span class="bar" style="background:var(--${d >= 0 ? "blue" : "orange"});${d >= 0 ? "left:50%" : `right:50%`};width:${w}%"></span></div>`; };
-  const since = i => !M[i].comparable ? `<span class="tag" title="Medicare changed this question in 2025, so it can't be compared with 2024">Question changed</span>`
-    : S[i].change == null ? `<span class="tag" title="Medicare didn't publish a 2024 result for this hospital">No 2024 data</span>`
-    : S[i].change === 0 ? "No change" : `${S[i].change > 0 ? "▲" : "▼"} ${Math.abs(S[i].change)} ${Math.abs(S[i].change) === 1 ? "point" : "points"}`;
-  const row = (i, cls) => { const d = g.avg(i) == null ? null : S[i].value - g.avg(i);
-    return `<tr class="${cls}"><td${M[i].outcome ? ' style="font-weight:600"' : ""}><abbr title="Medicare's survey measure: ${esc(M[i].official)}">${esc(M[i].label)}</abbr></td>
-      <td class="r"><b>${S[i].value}%</b></td><td class="col-bar">${bar(i)}</td>
-      <td class="r ${d > 0 ? "pos" : d < 0 ? "neg" : ""}">${d == null ? "" : signed(d, 1)}</td>
-      <td class="r">${of100(g.pct(i))} of 100</td><td class="r col-since">${since(i)}</td></tr>`; };
-  const table = `<div class="card"><h3>Every topic, compared with ${esc(g.noun)}</h3>
-      <p class="sub">Blue bars: above average. Orange bars: below average. Care topics are listed from lowest rank to highest. Hover over a topic for Medicare's exact wording.</p>
-      <table><colgroup><col style="width:29%"><col style="width:9%"><col class="col-bar" style="width:22%"><col style="width:10%"><col style="width:13%"><col class="col-since" style="width:17%"></colgroup>
-      <thead><tr><th>Topic</th><th class="r">Score</th><th class="col-bar"><div class="axis"><span>Below average</span><span>Above</span></div></th>
-        <th class="r">Points vs average</th><th class="r">Higher than</th><th class="r col-since">Since ${D.meta.priorYear}</th></tr></thead>
-      <tbody>${row(rec, "")}${row(rate, "")}${care.map((i, k) => row(i, k === 0 ? "split" : "")).join("")}</tbody></table>` +
-    [...new Set(S.map(s => s.footnote).filter(Boolean))].map(c => `<p class="fine">Medicare's note on these scores: ${esc(fnText(c))}</p>`).join("") + `</div>`;
-
-  el.innerHTML = head + `<div class="grid g2">${hero(rec, "Would definitely recommend this hospital")}${hero(rate, "Rated the hospital 9 or 10 out of 10")}</div>
-    <div class="grid g2">${gapCard}${driverCard}</div>${table}`;
+  el.innerHTML = head + `<div class="top"><div class="figures">${figure(rec, "Would definitely recommend this hospital")}${figure(rate, "Rated the hospital 9 or 10 out of 10")}</div>${chart}</div>
+    <div class="lists">${gapCard}${driverCard}</div>`;
 }
 
 function pick(id, random) {
@@ -248,17 +284,17 @@ fetch("data.json").then(r => r.json()).then(data => {
   const [start, end] = D.meta.period.split(" - ").map(mdy), [, priorEnd] = D.meta.prior_period.split(" - ").map(mdy);
   D.meta.periodText = `patients who left the hospital between ${longDate(start)} and ${longDate(end)}`;
   D.meta.priorYear = priorEnd.getFullYear();
-  const released = longDate(new Date(D.meta.release + "T00:00"));
+  const sameYear = start.getFullYear() === end.getFullYear() && start.getMonth() === 0 && end.getMonth() === 11;
   const [sdLo, sdHi] = D.meta.change_sd_range.map(Math.round);
-  document.getElementById("source").textContent =
-    `How patients rated their hospital stay in Medicare's national patient survey (HCAHPS), for ${D.meta.periodText}.`;
+  document.getElementById("source").textContent = `Medicare's national patient survey (HCAHPS) · patients discharged ` +
+    (sameYear ? `in ${end.getFullYear()}` : `${longDate(start)} to ${longDate(end)}`);
   document.getElementById("foot-since").textContent = `"Since ${D.meta.priorYear}": Medicare updated the survey in ${end.getFullYear()}. ` +
     `${M.filter(m => m.comparable).length} topics kept the same questions, so only those show a change. ` +
     `A hospital's score often moves ${sdLo} to ${sdHi} points from one year to the next by chance, so small changes may mean little.`;
   document.getElementById("foot-source").textContent = `Source: Centers for Medicare & Medicaid Services (CMS), ` +
-    `"${D.meta.dataset.replace(/^.*?: /, "")}," released ${released}.`;
+    `"${D.meta.dataset.replace(/^.*?: /, "")}," released ${longDate(new Date(D.meta.release + "T00:00"))}.`;
   document.getElementById("hospital-list").innerHTML = D.hospitals
-    .map(h => `<option value="${esc(h.name)}, ${esc(h.city)}, ${esc(h.state)} (${esc(h.id)})">`).join("");
+    .map(h => `<option value="${esc(h.name)}, ${esc(titleCase(h.city))}, ${esc(h.state)} (${esc(h.id)})">`).join("");
   document.getElementById("search").addEventListener("change", e => {
     const m = e.target.value.match(/\(([^()]+)\)\s*$/);
     if (m) pick(m[1], false);

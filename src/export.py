@@ -67,6 +67,27 @@ for r in h.itertuples():
 st = t.drop_duplicates(["state", "measure_id"]).pivot(index="state", columns="measure_id", values="state_avg_cms")[order]
 nat = t.drop_duplicates("measure_id").set_index("measure_id").loc[order]
 comparable = t[t["comparable_with_prior"]]
+
+
+def middle_half(keys):
+    """25th and 75th percentile score (pandas' default linear interpolation) for each group and topic."""
+    g = t.groupby([*keys, "measure_id"])["value"]
+    return pd.DataFrame({"lo": g.quantile(0.25), "hi": g.quantile(0.75)}).round(1)
+
+
+def as_list(q):
+    return [[clean(q.loc[k, "lo"]), clean(q.loc[k, "hi"])] for k in order]
+
+
+# The typical range of the comparison group. Peers follow analysis.py: an "all sizes" group is the whole type.
+t["type"] = t["peer_group"].str.rsplit(", ", n=1).str[0]
+by_type, by_peer, by_state = middle_half(["type"]), middle_half(["peer_group"]), middle_half(["state"])
+bands = {
+    "peer": {pg: as_list(by_type.loc[pg.rsplit(", ", 1)[0]] if pg.endswith(", all sizes") else by_peer.loc[pg])
+             for pg in t["peer_group"].unique()},
+    "state": {st_: as_list(by_state.loc[st_]) for st_ in t["state"].unique()},
+    "nation": as_list(middle_half([])),
+}
 sd = comparable.groupby("measure_id")["change"].std()
 drv_all = drv[drv["sample"] == "all hospitals"].sort_values("rank")
 
@@ -84,6 +105,7 @@ data = {
     "footnotes": fn_text,
     "state_avg": {state: [clean(v) for v in row] for state, row in st.iterrows()},
     "nation_avg": [clean(v) for v in nat["nation_avg_cms"]],
+    "bands": bands,
     "drivers": {o: [{"id": x.measure_id, "r": x.r, "r_low": x.r_low, "r_high": x.r_high} for x in g.itertuples()]
                 for o, g in drv_all.groupby("outcome")},
     "drivers_n": int(drv_all["n"].iloc[0]),

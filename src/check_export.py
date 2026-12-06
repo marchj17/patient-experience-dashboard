@@ -87,9 +87,37 @@ got = {(o, d["id"]): d["r"] for o, lst in data["drivers"].items() for d in lst}
 if got != drv:
     failures.append("drivers differ from drivers.csv")
 
+# 6. Typical-range bands (25th-75th percentile), recounted from topbox.csv with plain Python, every group.
+def quantile(vals, p):  # linear interpolation between closest ranks
+    v = sorted(vals)
+    pos = (len(v) - 1) * p
+    lo = int(pos)
+    return v[lo] + (v[min(lo + 1, len(v) - 1)] - v[lo]) * (pos - lo)
+
+
+types = {r["facility_id"]: r["hospital_type"] for r in hosp_csv}
+rows = list(topbox.values())
+groups = {("nation", None): lambda r: True}
+for st in data["bands"]["state"]:
+    groups[("state", st)] = lambda r, st=st: r["state"] == st
+for pg in data["bands"]["peer"]:
+    if pg.endswith(", all sizes"):
+        groups[("peer", pg)] = lambda r, ty=pg.rsplit(", ", 1)[0]: types[r["facility_id"]] == ty
+    else:
+        groups[("peer", pg)] = lambda r, pg=pg: r["peer_group"] == pg
+for (kind, key), member in groups.items():
+    got = data["bands"][kind] if key is None else data["bands"][kind][key]
+    for mid, (lo, hi) in zip(ids, got):
+        vals = [float(r["value"]) for r in rows if r["measure_id"] == mid and member(r)]
+        want = (round(quantile(vals, 0.25), 1), round(quantile(vals, 0.75), 1))
+        if abs(lo - want[0]) > 0.051 or abs(hi - want[1]) > 0.051:
+            failures.append(f"band {kind} {key} {mid}: data.json {lo}-{hi}, recount {want[0]}-{want[1]}")
+if set(data["bands"]["peer"]) != {r["peer_group"] for r in rows} or set(data["bands"]["state"]) != {r["state"] for r in rows}:
+    failures.append("a peer group or state is missing its band")
+
 for f in failures[:30]:
     print("MISMATCH", f)
 print(f"{len(failures)} mismatches" if failures else
       f"PASS: {len(data['hospitals']):,} hospitals; every score, percentile, peer average, gap rank and 2024 change matches "
-      "topbox.csv; state and national averages match CMS; state/nation gap ranks match a recount for 200 hospitals")
+      "topbox.csv; state and national averages match CMS; state/nation gap ranks match a recount for 200 hospitals; every typical-range band matches a recount")
 sys.exit(1 if failures else 0)

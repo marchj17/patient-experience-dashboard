@@ -30,6 +30,11 @@ Percentile = (peers scoring lower + half of peers scoring the same) ÷ peers × 
 Ties count as half because top-box scores are whole numbers and ties are common.
 Read "72nd percentile among acute care hospitals with 300+ surveys" as: scored higher than about 72% of that group, counting ties as half.
 
+## Typical range (the dashboard's grey band, added 2026-12-06)
+- **What it is:** the 25th to 75th percentile score of the comparison group for each topic, from hospital-level top-box scores (pandas' default linear interpolation, rounded to 0.1). Peer "all sizes" groups use the whole hospital type, as the peer statistics do. Computed in `src/export.py` and recounted in `src/check_export.py`.
+- **Why:** a rank alone overstates small differences. The band shows how tightly hospitals are bunched, so a reader can see when a low rank is only a point or two from the middle.
+- **On screen:** a hospital below its band is drawn as a hollow brick-red ring with the words "Below the band", so the meaning never rests on color alone. In this release about 22% of hospital-topic results sit below their peer band.
+
 ## Biggest gaps (decided 2026-12-06)
 - **What's ranked:** only the 9 care topics. "Rated the hospital 9 or 10" and "Would definitely recommend" are headline outcomes, not gaps, because they are results of care rather than something a CMO acts on directly.
 - **How they're ranked:** by peer percentile, lowest first (`gap_rank` 1–9 in `topbox.csv`).
