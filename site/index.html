@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patient experience (HCAHPS): how a hospital compares</title>
+<style>
+  :root { --ink: #1d1d1b; --muted: #5b5b57; --line: #d9d8d2; --bg: #faf9f6; --card: #fff; --you: #1f5fa8; --warn-bg: #fdf0d5; --warn-ink: #6b4400; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+  main { max-width: 1080px; margin: 0 auto; padding: 24px 20px 48px; }
+  h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
+  h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 8px; text-transform: none; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .controls { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; margin: 16px 0 8px; }
+  .controls label { display: flex; flex-direction: column; font-size: 13px; color: var(--muted); gap: 4px; }
+  input, select { font: inherit; padding: 7px 10px; border: 1px solid #b5b4ad; border-radius: 6px; background: #fff; color: var(--ink); }
+  #search { width: min(520px, 90vw); }
+  .banner { background: var(--warn-bg); color: var(--warn-ink); border-radius: 6px; padding: 8px 12px; font-size: 13px; margin: 8px 0; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin: 16px 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .big { font-size: 28px; font-weight: 600; }
+  .card p { margin: 0 0 8px; font-size: 14px; }
+  .card ol { margin: 0; padding-left: 20px; font-size: 14px; }
+  .card li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th { font-size: 12px; font-weight: 600; color: var(--muted); text-align: left; padding: 6px; }
+  td { padding: 7px 6px; border-top: 1px solid var(--line); font-size: 14px; vertical-align: middle; }
+  tr.first-care td { border-top: 2px solid #9d9c95; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .strip { position: relative; height: 22px; border-bottom: 1px solid #9d9c95; }
+  .mk { position: absolute; top: 50%; transform: translate(-50%, -50%); }
+  .m-you { width: 12px; height: 12px; border-radius: 50%; background: var(--you); z-index: 2; }
+  .m-peer { width: 3px; height: 16px; background: var(--ink); }
+  .m-state { width: 9px; height: 9px; border: 2px solid var(--muted); background: #fff; }
+  .m-nation { width: 9px; height: 9px; border: 2px solid var(--muted); border-radius: 50%; background: #fff; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-bottom: 6px; align-items: center; }
+  .legend .mk { position: static; transform: none; display: inline-block; vertical-align: middle; margin-right: 4px; }
+  .tag { font-size: 11px; padding: 2px 6px; border-radius: 4px; background: var(--warn-bg); color: var(--warn-ink); white-space: nowrap; }
+  abbr { text-decoration: underline dotted; cursor: help; }
+  footer { margin-top: 18px; font-size: 12px; color: var(--muted); }
+  footer p { margin: 0 0 6px; }
+  @media (max-width: 700px) { .col-strip { display: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Patient experience: how a hospital compares</h1>
+  <p class="muted" id="source">Loading CMS data…</p>
+
+  <div class="controls">
+    <label>Hospital
+      <input id="search" list="hospital-list" placeholder="Type a hospital name, city or CMS ID" autocomplete="off">
+    </label>
+    <datalist id="hospital-list"></datalist>
+    <label>Compare with
+      <select id="group">
+        <option value="peer">Peers (same type and survey volume)</option>
+        <option value="state">Hospitals in the same state</option>
+        <option value="nation">All U.S. hospitals</option>
+      </select>
+    </label>
+  </div>
+  <p class="muted" id="random-note" hidden>Showing a hospital picked at random. Search to choose another.</p>
+
+  <section id="hospital" aria-live="polite"></section>
+
+  <footer>
+    <p id="foot-source"></p>
+    <p>Percentile: the share of hospitals in the comparison group with a lower score, counting ties as half. State and U.S. averages are CMS's published figures.</p>
+    <p>"What matters most" is a correlation across hospitals. It shows association, not cause, and doesn't describe individual patients.</p>
+    <p>HCAHPS results used in advertising or marketing should go through your organization's own legal and compliance review.</p>
+  </footer>
+</main>
+
+<script>
+let D, M;  // data.json, measures
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ord = n => { const v = n % 100; return n + (v >= 11 && v <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th")); };
+const signed = (x, dp = 0) => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(dp);
+const fmt = n => n.toLocaleString("en-US");
+const fnText = codes => codes ? String(codes).split(", ").map(c => D.footnotes[c] || ("Footnote " + c)).join(" ") : "";
+
+const TYPES = { "Acute Care Hospitals": "acute care hospitals", "Critical Access Hospitals": "critical access hospitals",
+  "Acute Care - Veterans Administration": "VA hospitals", "Acute Care - Department of Defense": "Department of Defense hospitals" };
+const peerName = pg => { const [t, band] = pg.split(", "); return (TYPES[t] || t) + (band === "all sizes" ? " of all sizes" : " with " + band.replace("-", "–")); };
+
+// The comparison group chosen in the menu: its name, size, percentile, average and gap rank for topic i.
+function group(h, kind) {
+  if (kind === "peer") return { name: peerName(h.peer_group), n: h.peer_n, short: "peers", avgName: "peer average",
+    pct: i => h.scores[i].peer_pct, avg: i => h.scores[i].peer_avg, gap: i => h.scores[i].gap_peer };
+  if (kind === "state") return { name: `${h.state} hospitals`, n: h.state_n, short: `${h.state} hospitals`, avgName: `${h.state} average`,
+    pct: i => h.scores[i].state_pct, avg: i => D.state_avg[h.state]?.[i] ?? null, gap: i => h.scores[i].gap_state };
+  return { name: "U.S. hospitals", n: D.meta.hospitals_with_results, short: "U.S. hospitals", avgName: "U.S. average",
+    pct: i => h.scores[i].nation_pct, avg: i => D.nation_avg[i], gap: i => h.scores[i].gap_nation };
+}
+
+function render(h) {
+  const el = document.getElementById("hospital");
+  const kind = document.getElementById("group").value;
+  const flags = [];
+  if (h.surveys != null && h.surveys < 100) flags.push("Fewer than 100 completed surveys: scores can move a lot by chance.");
+  if (h.footnote) flags.push("CMS note: " + fnText(h.footnote));
+  const star = h.star != null ? `${h.star} of 5 stars` : "no star rating";
+  const head = `<h2 style="font-size:18px;color:var(--ink);margin:12px 0 2px">${esc(h.name)}</h2>
+    <p class="muted" style="margin:0">${esc(h.city)}, ${esc(h.state)} · ${esc(h.type)} · CMS ID ${esc(h.id)}` +
+    (h.surveys != null ? ` · ${fmt(h.surveys)} completed surveys · ${h.response_rate}% response rate · CMS summary: ${star}` : "") + `</p>` +
+    flags.map(f => `<div class="banner">${esc(f)}</div>`).join("");
+
+  if (!h.scores) {
+    el.innerHTML = head + `<div class="card" style="margin-top:16px"><p>CMS did not publish patient survey results for this hospital for ${esc(D.meta.period)}.</p>
+      ${h.footnote ? "" : `<p class="muted">${esc(fnText(h.star_footnote))}</p>`}</div>`;
+    return;
+  }
+
+  const g = group(h, kind), S = h.scores, idx = id => M.findIndex(m => m.id === id);
+  const rec = idx("H_RECMND_DY"), rate = idx("H_HSP_RATING_9_10");
+  const avgTxt = i => g.avg(i) == null ? "no CMS state average" : `${g.avgName} ${g.avg(i)}%`;
+
+  // Card 1: where it stands
+  const c1 = `<div class="card"><h2>Where it stands</h2>
+    <p><span class="big">${ord(g.pct(rec))}</span> percentile for "would definitely recommend"</p>
+    <p>${S[rec].value}% would definitely recommend (${avgTxt(rec)}), among ${fmt(g.n)} ${esc(g.name)}.</p>
+    <p class="muted">Rated the hospital 9 or 10: ${S[rate].value}%, ${ord(g.pct(rate))} percentile.</p></div>`;
+
+  // Card 2: biggest gaps (care topics below the group's middle, lowest percentile first)
+  const care = M.map((m, i) => i).filter(i => !M[i].outcome);
+  const gaps = care.filter(i => g.pct(i) < 50).sort((a, b) => g.gap(a) - g.gap(b)).slice(0, 3);
+  const pts = i => g.avg(i) == null ? "" : `${signed(S[i].value - g.avg(i), 1)} pts · `;
+  const c2 = `<div class="card"><h2>Biggest gaps vs ${esc(g.short)}</h2>` + (gaps.length
+    ? `<ol>${gaps.map(i => `<li>${esc(M[i].label)}: ${S[i].value}% <span class="muted">· ${pts(i)}${ord(g.pct(i))} percentile</span></li>`).join("")}</ol>
+       <p class="muted" style="margin-top:6px">Ranked by percentile within the group.</p>`
+    : `<p>No care topic is below the middle of this group: every topic is at or above the 50th percentile.</p>`) + `</div>`;
+
+  // Card 3: what matters most (association across hospitals)
+  const top = D.drivers["Would definitely recommend"].slice(0, 3);
+  const c3 = `<div class="card"><h2>What matters most</h2>
+    <p>Across ${fmt(D.drivers_n)} hospitals, ${top.map(d => `"${esc(M[idx(d.id)].label.toLowerCase())}"`).join(", ").replace(/, ([^,]*)$/, " and $1")}
+    move most closely with "would definitely recommend" (r = ${top.map(d => d.r.toFixed(2)).join(", ")}).</p>
+    <p class="muted">This hospital on those three: ${top.map(d => ord(g.pct(idx(d.id)))).join(", ")} percentile among ${esc(g.short)}.
+    Association, not cause.</p></div>`;
+
+  // Table: every topic on one shared scale
+  const order = [rec, rate, ...care.sort((a, b) => g.gap(a) - g.gap(b))];
+  const st = D.state_avg[h.state] || [];
+  const vals = order.flatMap(i => [S[i].value, S[i].peer_avg, st[i], D.nation_avg[i]]).filter(v => v != null);
+  const lo = Math.floor(Math.min(...vals) / 10) * 10, hi = Math.max(lo + 10, Math.ceil(Math.max(...vals) / 10) * 10);
+  const x = v => ((v - lo) / (hi - lo) * 100).toFixed(1) + "%";
+  const mk = (cls, v) => v == null ? "" : `<span class="mk ${cls}" style="left:${x(v)}"></span>`;
+  const vs24 = i => !M[i].comparable
+    ? `<span class="tag" title="This question changed in the 2025 survey update, so 2024 results aren't comparable">survey changed</span>`
+    : S[i].change == null ? `<span title="CMS did not publish a 2024 result for this hospital">—</span>` : signed(S[i].change);
+  const rows = order.map((i, k) => `<tr class="${k === 2 ? "first-care" : ""}">
+      <td${M[i].outcome ? ' style="font-weight:600"' : ""}><abbr title="CMS measure: ${esc(M[i].official)}">${esc(M[i].label)}</abbr></td>
+      <td class="col-strip"><div class="strip" role="img" aria-label="This hospital ${S[i].value}%, peer average ${S[i].peer_avg}%, ${esc(h.state)} average ${st[i] != null ? st[i] + "%" : "not available"}, U.S. average ${D.nation_avg[i]}%" title="This hospital ${S[i].value}%, peer average ${S[i].peer_avg}%, ${esc(h.state)} average ${st[i] != null ? st[i] + "%" : "not available"}, U.S. average ${D.nation_avg[i]}%">
+        ${mk("m-nation", D.nation_avg[i])}${mk("m-state", st[i])}${mk("m-peer", S[i].peer_avg)}${mk("m-you", S[i].value)}</div></td>
+      <td class="num">${S[i].value}%</td><td class="num">${ord(g.pct(i))}</td><td class="num">${vs24(i)}</td></tr>`).join("");
+  const notes = [...new Set(S.map(s => s.footnote).filter(Boolean))].map(c => `<p class="muted">CMS note on scores: ${esc(fnText(c))}</p>`).join("");
+  const [sdLo, sdHi] = D.meta.change_sd_range;
+
+  el.innerHTML = head + `<div class="cards">${c1}${c2}${c3}</div>
+    <div class="card">
+      <div class="legend"><span><span class="mk m-you"></span>This hospital</span><span><span class="mk m-peer"></span>Peer average</span>
+        <span><span class="mk m-state"></span>${esc(h.state)} average</span><span><span class="mk m-nation"></span>U.S. average</span>
+        <span>Scale: ${lo}–${hi}%</span></div>
+      <table><colgroup><col style="width:30%"><col class="col-strip" style="width:38%"><col style="width:9%"><col style="width:11%"><col style="width:12%"></colgroup>
+        <thead><tr><th>Topic (% giving the top answer)</th><th class="col-strip"></th><th class="num">Score</th>
+          <th class="num">Percentile vs ${esc(g.short)}</th><th class="num">vs 2024</th></tr></thead>
+        <tbody>${rows}</tbody></table>
+      ${notes}
+      <p class="muted" style="margin:10px 0 0">vs 2024: change in points from ${esc(D.meta.prior_period)}, shown only for the 7 topics whose questions didn't change in the 2025 survey update.
+        Hospital scores often move by a few points from one year to the next (the standard deviation of hospitals' change is ${sdLo}–${sdHi} points, depending on the topic), so small changes may be chance.</p>
+    </div>`;
+}
+
+function pick(id, random) {
+  const h = D.hospitals.find(x => x.id === id);
+  if (!h) return;
+  document.getElementById("random-note").hidden = !random;
+  document.getElementById("search").value = "";
+  history.replaceState(null, "", "#" + id);
+  render(h);
+}
+
+fetch("data.json").then(r => r.json()).then(data => {
+  D = data; M = D.measures;
+  const src = `Source: ${D.meta.dataset}, CMS release ${D.meta.release}. Patients discharged ${D.meta.period}.`;
+  document.getElementById("source").textContent = src;
+  document.getElementById("foot-source").textContent = src;
+  document.getElementById("hospital-list").innerHTML = D.hospitals
+    .map(h => `<option value="${esc(h.name)} — ${esc(h.city)}, ${esc(h.state)} (${esc(h.id)})">`).join("");
+  document.getElementById("search").addEventListener("change", e => {
+    const m = e.target.value.match(/\(([^()]+)\)\s*$/);
+    if (m) pick(m[1], false);
+  });
+  document.getElementById("group").addEventListener("change", () => pick(location.hash.slice(1), false));
+  const fromLink = location.hash.slice(1);
+  if (D.hospitals.some(h => h.id === fromLink)) pick(fromLink, false);
+  else { const withResults = D.hospitals.filter(h => h.scores); pick(withResults[Math.floor(Math.random() * withResults.length)].id, true); }
+}).catch(err => { document.getElementById("source").textContent = "Couldn't load the data file: " + err.message; });
+</script>
+</body>
+</html>

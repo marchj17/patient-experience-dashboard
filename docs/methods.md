@@ -36,6 +36,7 @@ Read "72nd percentile among acute care hospitals with 300+ surveys" as: scored h
   - Ties go to the topic furthest below the peer mean in points, then to measure ID so the order is stable.
 - **Wording:** a topic is only called a "gap" if it is below the peer median (peer percentile under 50).
   - In this release, 589 hospitals have no care topic below their peer median. For them the dashboard should say "no topic below peers" rather than list strengths as gaps.
+- **Other comparison groups:** the dashboard's "Compare with" menu also offers the hospital's state and all U.S. hospitals. These use the same rule, with state or national percentiles, and points measured against CMS's published state or national average (`src/export.py`). Hospitals with no care topic below the middle: 760 against their state and 784 nationally.
 
 **Known limit: small differences on narrow topics.** Most hospitals sit within a few points of each other on some topics.
 - *Example:* among acute care hospitals with 300+ surveys, the middle half of hospitals spans only 5 points on "Doctors communicated well" and "Got discharge information".
