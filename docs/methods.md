@@ -41,4 +41,4 @@ Read "72nd percentile among acute care hospitals with 300+ surveys" as: scored h
 - *Example:* among acute care hospitals with 300+ surveys, the middle half of hospitals spans only 5 points on "Doctors communicated well" and "Got discharge information".
 - *Effect:* near the median, one score point is worth 6–12 percentile points depending on the topic.
 - *Why it matters:* a hospital 2 points below its peers can rank 20–25 percentiles lower, and 2 points is within normal survey noise for a few hundred surveys.
-- **Status:** open decision for John: whether, and how, to mark small differences as "about the same as peers".
+- **Decision (2026-12-06):** no noise rule. Every gap shows its points difference from the peer average next to the percentile (`vs_peer_mean` in `topbox.csv`), e.g. "31st percentile, 2 points below peers", so the reader can judge the size.
