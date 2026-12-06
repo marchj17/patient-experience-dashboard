@@ -110,7 +110,7 @@ Read "72nd percentile among acute care hospitals with 300+ surveys" as: scored h
 - *Example:* "Quiet at night" kept identical wording but fell 3 points nationally (62 → 59) once it sat inside the new restfulness block.
 - The dashboard should say that trends cover the same questions on an updated survey.
 
-**Which periods to compare (proposed, needs John's OK).** Compare calendar 2024 (release 2025-11-26) with calendar 2025 (release 2026-11-12), year over year.
+**Which periods to compare (decided 2026-12-06).** Compare calendar 2024 (release 2025-11-26) with calendar 2025 (release 2026-11-12), year over year. Output columns in `topbox.csv`: `prior_value`, `prior_footnote`, `change`; the 4 non-comparable topics have `comparable_with_prior` = False and no change.
 - *Why not the previous refresh:* the brief says "since the previous reporting period", but the previous refresh (2026-08-13) shares 9 of its 12 months with the current one. Any change from it would be mostly overlap.
 - *Coverage:* 3,837 hospitals have results in both years.
 - *Typical movement:* hospital-level year-to-year changes on these topics have a standard deviation of 3–6 points. The dashboard should give that context so ordinary noise doesn't read as news.
