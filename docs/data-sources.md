@@ -32,3 +32,18 @@ URLs change with each CMS refresh; the dataset ID stays the same. The catalog AP
 ## Notes on the documentation
 
 - The dictionary's general HCAHPS description (p. 31) still lists "quietness" and "transition of care" as topics. The file itself and the dictionary's Appendix B (pp. 93–94) use the updated 2025 survey: restfulness (which now includes quietness), care coordination and information about symptoms, with no care transition measure. Appendix B matches the file, so we follow it.
+
+## Survey-change documents and archived releases (downloaded 2026-12-06)
+
+Used to decide which measures can be compared with pre-2025 results. Saved under `data/raw/hcahps-docs/` and `data/raw/archive/`, which are not committed.
+
+| File | Source | SHA-256 |
+|---|---|---|
+| Crosswalk of HCAHPS Survey questions (29) to Updated HCAHPS Survey questions (32) | https://hcahpsonline.org/globalassets/hcahps/updated-hcahps-survey/crosswalk-of-hcahps-survey-to-updated-hcahps-survey.pdf | `75304189e77c2036bf93eba7ad9904dfa4b4bcce000061759a0469439edbce68` |
+| Crosswalk of Updated HCAHPS Survey Questions into Publicly Reported Sub-Measures (from October 2026 refresh) | https://hcahpsonline.org/globalassets/hcahps/updated-hcahps-survey/crosswalk-of-updated-hcahps-survey-questions-to-sub-measures-.pdf | `d7c0d898c4a89f7402d94ddbd1500d659efcfcded1b747e3e2fdc8d5b2e75650` |
+| HCAHPS Hospital VBP crosswalk, FY 2027–FY 2029 | https://hcahpsonline.org/globalassets/hcahps/updated-hcahps-survey/fy-2027-to-fy-2029-hcahps-hvbp-crosswalk.pdf | `f9ea4ce66782f39beef50ac4ea283e9513856bf830684281d77b1a50bff3a337` |
+| HCAHPS Hospital VBP crosswalk, FY 2030 | https://hcahpsonline.org/globalassets/hcahps/updated-hcahps-survey/fy-2030-hcahps-hvbp-crosswalk.pdf | `1d5f8573be19d85721472e935e8aaf03f9faf17d9b4aeab9a8af5c0e579f5fbf` |
+| CMS hospital data archive, release 2025-11-26: HCAHPS discharges 01/01/2024–12/31/2024, old survey, 445,563 hospital rows | https://data.cms.gov/provider-data/sites/default/files/dataset-archives/theme/hospitals/hospitals_2025-11-26.zip | zip `f3d447ccb50d2ba189c19bbb0d84f72031452bb36ca03b51df9e0d8924b52e72`; HCAHPS-Hospital.csv `c11338a55a9ee674566493fe8abde8748d2809163e86de100bc45aaa382d8751` |
+| CMS hospital data archive, release 2026-08-13: HCAHPS discharges 10/01/2024–09/30/2025, transition period, 325,720 hospital rows | https://data.cms.gov/provider-data/sites/default/files/dataset-archives/theme/hospitals/hospitals_2026-08-13.zip | zip `0a4a8507cab940dbc49b248892f24391a822c7f0c4776cf4e37dddcc48862d77` |
+
+Archive index: https://data.cms.gov/provider-data/archived-data/hospitals

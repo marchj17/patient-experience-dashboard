@@ -73,3 +73,44 @@ Read "72nd percentile among acute care hospitals with 300+ surveys" as: scored h
 - **Cleanliness:** weakest for both outcomes.
 - **Recommend vs. rating:** "Would definitely recommend" correlates less with every topic than "Rated 9–10". Recommendation likely reflects things the survey doesn't ask about.
 - **Verified:** all 18 all-hospital correlations match an independent hand calculation from `scores.csv`.
+
+## What changed: which topics can be compared with 2024 (checked 2026-12-06)
+
+**Comparable across the 2025 survey update (7 topics):**
+- Nurses communicated well
+- Doctors communicated well
+- Medicines were explained
+- Got discharge information
+- Room and bathroom were clean
+- Rated the hospital 9 or 10
+- Would definitely recommend
+
+**Not comparable (show a "survey changed" marker, no trend line):**
+- Got help quickly: revised. The call-button question was removed and a "help right away" question was added.
+- Could rest and recover: new in 2025.
+- Staff worked together: new in 2025.
+- Family told what symptoms to watch for: new in 2025.
+
+**Evidence, all from CMS:**
+1. **Question crosswalk** (hcahpsonline.org). The questions behind the 7 comparable topics are worded the same in the old and updated surveys. The one exception is a single word in a discharge question ("when" → "after").
+2. **Hospital VBP program.** For FY 2027–2029, CMS will "only score on the six unchanged dimensions of the survey" (CMS FY 2025 IPPS final rule fact sheet). The VBP crosswalk names those six: nurses, doctors, cleanliness (with quietness), medicines, discharge information and overall rating. Responsiveness is excluded until FY 2030.
+3. **CMS's own transition reporting.** The 2026-08-13 release covers discharges from Oct 2024 to Sep 2025.
+   - In it, CMS pooled old-survey and new-survey months for exactly the unchanged topics: the 7 above, plus quietness.
+   - It withheld responsiveness and the new topics.
+   - "Would definitely recommend" isn't a VBP dimension, so this is the main evidence that CMS treats it as comparable.
+4. **Sanity check on national figures, 2024 → 2025.**
+   - Each unchanged topic moved 0–1 point.
+   - Revised responsiveness dropped 3 points (67 → 64).
+
+**Caveat.** Same wording doesn't guarantee same results.
+- What else changed in 2025:
+  - questions moved position
+  - a web-first survey mode was added
+  - CMS updated its patient-mix adjustment model
+- *Example:* "Quiet at night" kept identical wording but fell 3 points nationally (62 → 59) once it sat inside the new restfulness block.
+- The dashboard should say that trends cover the same questions on an updated survey.
+
+**Which periods to compare (proposed, needs John's OK).** Compare calendar 2024 (release 2025-11-26) with calendar 2025 (release 2026-11-12), year over year.
+- *Why not the previous refresh:* the brief says "since the previous reporting period", but the previous refresh (2026-08-13) shares 9 of its 12 months with the current one. Any change from it would be mostly overlap.
+- *Coverage:* 3,837 hospitals have results in both years.
+- *Typical movement:* hospital-level year-to-year changes on these topics have a standard deviation of 3–6 points. The dashboard should give that context so ordinary noise doesn't read as news.
