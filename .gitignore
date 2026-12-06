@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+.DS_Store
+# Raw CMS downloads are large and re-downloadable; see docs/data-sources.md
+data/raw/
