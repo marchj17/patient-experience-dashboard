@@ -3,6 +3,35 @@
 Source: `HCAHPS-Hospital.csv` measure IDs, checked against Appendix B of CMS's Hospital Downloadable Database Dictionary (October 2026, pp. 93–94).
 This refresh uses the **updated 2025 survey** only. Plain-English labels are drafts for John to review.
 
+## Main score: top-box % (decided 2026-12-06)
+
+Every comparison, percentile, gap and driver calculation uses the **top-box %**: the share of patients giving the best answer.
+The hospital's star rating is shown as context only and never used in a calculation. Linear mean scores are not used.
+
+Why:
+- Top-box is the only score CMS publishes at state and national level, so comparisons are like for like.
+- It covers all 3,940 hospitals with results. Linear scores and stars cover only the 3,181 hospitals with 100+ surveys.
+- It reads in plain English.
+- In this release it ranks hospitals almost identically to the linear score (rank correlation 0.96–0.98 across the topics tested).
+
+| Topic | Top-box ID | Best answer |
+|---|---|---|
+| Nurses communicated well | `H_COMP_1_A_P` | Always |
+| Doctors communicated well | `H_COMP_2_A_P` | Always |
+| Got help quickly | `H_COMP_3_A_P` | Always |
+| Medicines were explained | `H_COMP_5_A_P` | Always |
+| Got discharge information | `H_COMP_6_Y_P` | Yes |
+| Could rest and recover | `H_COMP_8_A_P` | Always / Yes, definitely |
+| Staff worked together | `H_COMP_9_A_P` | Always / Yes, definitely |
+| Room and bathroom were clean | `H_CLEAN_HSP_A_P` | Always |
+| Family told what symptoms to watch for | `H_SYMP_AFTER_Y_D_P` | Yes, definitely |
+| Rated the hospital 9 or 10 | `H_HSP_RATING_9_10` | 9 or 10 |
+| Would definitely recommend | `H_RECMND_DY` | Definitely yes |
+
+Known limits:
+- Top-box hides how the remaining patients split between "Usually" and "Sometimes/Never". The drill-down can show the full answer split.
+- Topics vary by different amounts across hospitals, so gaps are ranked by percentile among peers, not by raw points.
+
 ## The 11 reported topics
 
 Each topic has a 1–5 star rating (`<ID>_STAR_RATING`) and a 0–100 linear mean score (`<ID>_LINEAR_SCORE`) in the hospital file only,
