@@ -40,7 +40,22 @@
 
 ## Check 2 — Care Compare spot-check
 
-Not started (Phase 3).
+**Status: sheet ready for John (2026-12-06). Not yet done.**
+
+**The sample.** `src/spot_check_sample.py` picks 11 hospitals with a fixed random seed. The fill-in sheet is [spot-check.csv](spot-check.csv): 167 items, with our value next to a blank for Care Compare's value.
+- **Edge cases:**
+  - a hospital with fewer than 50 surveys (footnote 10)
+  - a hospital with data-collection discrepancies (footnote 11)
+  - a suppressed hospital (footnote 1, no scores)
+  - the hospital with the most completed surveys (a stand-in for a large academic center, because the CMS files don't flag teaching status)
+  - a VA hospital
+- **Random:** 6 hospitals. Each one also includes one state average and one national average to check.
+
+**How to check.** Open each link and click "View Inpatient Survey Results".
+- Care Compare's page must say "Data last updated: November 12, 2026". If CMS has refreshed since then, the numbers won't match, and we re-download first.
+- Fill in `care_compare_value` and `match_yes_no` for each item. Note anything odd in `notes`.
+
+**Results:** _to be filled in._
 
 ## Check 4 — Independent numbers check
 
