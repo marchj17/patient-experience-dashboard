@@ -77,4 +77,25 @@
 
 ## Check 4 — Independent numbers check
 
-Not started (Phase 5).
+**Date:** 2026-12-06. **Result: PASS. The check found no calculation errors.** 1,159 of 1,163 numbers matched. The 4 differences come from two points the brief (`docs/phase5-brief.md`) leaves open, and the dashboard's answer to each is defensible.
+
+**How:** a fresh Claude Code session that had not seen the build wrote `independent-check/derive.py` from the brief alone. It read the raw CMS files after checking their SHA-256 against `docs/data-sources.md`, and it froze its answers in `independent-check/results.json` (commit `254c7f9`) before it opened anything the dashboard produced. `independent-check/compare.py` then matched them against `site/data.json`. Tolerances: 0.05 on 1-decimal figures, 0.0005 on r (shipped at 3 decimals), exact on everything else.
+
+**What was compared (1,163 numbers):**
+- Counts: 4,787 hospitals in the HCAHPS file, 3,940 with results, the size of each of the 9 peer groups and their names, and 589 hospitals with no care topic below the 50th peer percentile.
+- 10 sample hospitals: `140010`, `241327`, `05031F`, `370078`, `01019F` (the first hospital by ID in a whole-type "all sizes" peer group), and 5 picked with `random.seed(5)`: `340155`, `140182`, `391316`, `180149`, `450039`. For each: state, type, surveys, peer group, peer and state group sizes, and for all 11 measures the score, peer, state and national percentiles, peer average, peer typical range, 2024 score and change. Also each hospital's top 3 gaps.
+- Drivers: r and rank for 9 topics × 2 outcomes. National typical range for 11 measures. CMS state averages for the 9 sample states and the national averages.
+
+**Differences and causes:**
+
+| # | Number | Independent | Dashboard | Cause | Which side is wrong |
+|---|---|---|---|---|---|
+| 1–3 | `05031F` peer typical range, 25th percentile, for `H_COMP_1_A_P`, `H_COMP_2_A_P`, `H_SYMP_AFTER_Y_D_P` (peer group: VA hospitals with 300+ surveys, n = 98) | 78.3, 80.3, 74.3 | 78.2, 80.2, 74.2 | The exact values are 78.25, 80.25 and 74.25: position 24.25 lies between 78 and 79, and likewise for the others. The independent check rounds half up. The dashboard uses pandas `.round(1)`, which rounds exact halves to even. | Neither. The brief says "rounded" without a rule. |
+| 4 | `140182` top 3 gaps | Restfulness, symptoms info, doctors | Restfulness, doctors, symptoms info | Doctors and symptoms info tie on peer percentile (39). The brief breaks ties by distance below the peer average. Unrounded, symptoms info is slightly further below (−0.880 vs −0.876). The dashboard uses the displayed 1-decimal distance, where both are −0.9, so it falls through to measure ID and puts doctors first. | Neither. The brief doesn't say rounded or unrounded. The dashboard's order matches what a reader sees on screen. On unrounded percentiles (38.9 vs 39.1) doctors would also come first. |
+
+**Wider look at rounding (beyond the sample):** the dashboard rounds every percentile half to even. Across all 3,940 hospitals, 66 peer percentiles and 160 state percentiles fall exactly on a half (for example 48.5). Those would show 1 point higher under half-up rounding. No national percentile does. None crosses the 50th-percentile line (49.5 rounds to 50 either way), so no gap call changes.
+
+**What should change (not done here; no dashboard code was edited):**
+- Add one line to `docs/methods.md` saying that all rounding is half to even (pandas/numpy). This matters most for percentiles and typical ranges that land on exact halves. Alternatively, switch to half-up if the displayed numbers should follow everyday rounding. Either is fine; it just needs to be stated.
+- Say in `docs/methods.md` that gap ties are broken on the displayed (1-decimal) distance from the peer average, then measure ID.
+- No change to the numbers is needed.
