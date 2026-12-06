@@ -42,3 +42,34 @@ Read "72nd percentile among acute care hospitals with 300+ surveys" as: scored h
 - *Effect:* near the median, one score point is worth 6–12 percentile points depending on the topic.
 - *Why it matters:* a hospital 2 points below its peers can rank 20–25 percentiles lower, and 2 points is within normal survey noise for a few hundred surveys.
 - **Decision (2026-12-06):** no noise rule. Every gap shows its points difference from the peer average next to the percentile (`vs_peer_mean` in `topbox.csv`), e.g. "31st percentile, 2 points below peers", so the reader can judge the size.
+
+## What matters most (driver analysis)
+**Method.**
+- For each of the 9 care topics, we take the Pearson correlation between hospitals' top-box score on that topic and their score on each outcome ("Rated the hospital 9 or 10", "Would definitely recommend").
+- The sample is all 3,940 hospitals with results. Each figure has a 95% interval (Fisher z).
+- Output: `drivers.csv`, from `src/drivers.py`.
+
+**How to describe it (required on screen).**
+- This is association across hospitals, not cause.
+- Hospitals that score well on one topic tend to score well on the others: every pair of care topics correlates at 0.47 or more. So no single topic can be read as the one to fix.
+- Hospital-level correlations don't describe individual patients.
+
+**What the 2026-11-12 release shows.**
+
+| Correlation with... | Rated 9–10 | Would definitely recommend |
+|---|---|---|
+| Staff worked together | 0.84 | 0.72 |
+| Nurses communicated well | 0.82 | 0.71 |
+| Family told what symptoms to watch for | 0.75 | 0.67 |
+| Doctors communicated well | 0.75 | 0.66 |
+| Got help quickly | 0.75 | 0.63 |
+| Could rest and recover | 0.73 | 0.62 |
+| Medicines were explained | 0.71 | 0.61 |
+| Got discharge information | 0.66 | 0.61 |
+| Room and bathroom were clean | 0.66 | 0.57 |
+
+- **Robust:** "Staff worked together" and "Nurses communicated well" lead for both outcomes. That holds in a sensitivity check restricted to the 3,181 hospitals with 100+ surveys.
+- **Middle topics:** they are close together, and their order changes between outcomes and samples. Present them as a group, not as exact ranks.
+- **Cleanliness:** weakest for both outcomes.
+- **Recommend vs. rating:** "Would definitely recommend" correlates less with every topic than "Rated 9–10". Recommendation likely reflects things the survey doesn't ask about.
+- **Verified:** all 18 all-hospital correlations match an independent hand calculation from `scores.csv`.
