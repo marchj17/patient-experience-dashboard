@@ -21,7 +21,7 @@ HCAHPS results used in advertising should go through your own legal and complian
 
 ## Rebuild it
 
-Requires Python 3.13. Download the CMS files listed in `docs/data-sources.md` into `data/raw/2026-11-12/` and `data/raw/archive/2025-11-26/`, then run these from the project folder.
+Requires Python 3.13. The 2024 comparison files come from CMS's archive (links in `docs/data-sources.md`) and go in `data/raw/archive/2025-11-26/`. Run these from the project folder. The download step puts the current CMS release in `data/raw/<release date>/`; if CMS has refreshed since 2026-11-12, use that folder name in the later steps.
 
 ```bash
 python3 -m venv .venv
@@ -29,6 +29,10 @@ python3 -m venv .venv
 
 ```bash
 .venv/bin/pip install -r requirements.txt
+```
+
+```bash
+.venv/bin/python src/download.py
 ```
 
 ```bash

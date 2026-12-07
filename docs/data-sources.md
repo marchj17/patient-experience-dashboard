@@ -2,7 +2,7 @@
 
 All files come from the CMS Provider Data Catalog (https://data.cms.gov/provider-data/).
 Raw files are kept in `data/raw/<CMS release date>/` and are not committed to Git (the HCAHPS file is 173 MB).
-To re-download, use the URLs below; the SHA-256 lets you confirm you have the exact same file.
+To re-download, run `.venv/bin/python src/download.py`. It looks up the current links by dataset ID, saves the files in `data/raw/<release date>/`, never overwrites a file already there, and prints a table of dates and SHA-256 checksums to paste below. Tested 2026-12-06: a fresh download matched every checksum below.
 
 **Download date:** 2026-12-06
 **CMS refresh period:** Hospital Care Compare data is refreshed quarterly (January, April, July, October). HCAHPS uses a 12-month collection period, refreshed quarterly (CMS Downloadable Database Dictionary, October 2026, p. 31).
