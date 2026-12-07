@@ -2,7 +2,7 @@
 
 ![The summary screen for one hospital, compared with similar hospitals](screenshots/summary-desktop.png)
 
-*Live dashboard: link to come. The page opens on a random hospital; the screenshot shows NorthShore University HealthSystem – Evanston Hospital, picked at random for the accuracy checks.*
+*Live dashboard: https://marchj17.github.io/patient-experience-dashboard/. The page opens on a random hospital; the screenshot shows NorthShore University HealthSystem – Evanston Hospital, picked at random for the accuracy checks.*
 
 ## The problem
 

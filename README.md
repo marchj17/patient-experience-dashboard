@@ -2,7 +2,7 @@
 
 A one-page dashboard that shows how any U.S. hospital's patients rated it in Medicare's national patient survey (HCAHPS), compared with similar hospitals, its state and the nation. It is built for a hospital leader with five minutes: where the hospital stands, where it trails most, which topics go hand in hand with patients recommending a hospital, and what changed since 2024.
 
-**Live dashboard:** link to come
+**Live dashboard:** https://marchj17.github.io/patient-experience-dashboard/
 **Case study:** [docs/case-study.md](docs/case-study.md)
 
 ![The summary screen](docs/screenshots/summary-desktop.png)
