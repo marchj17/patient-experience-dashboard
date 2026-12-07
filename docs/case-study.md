@@ -64,6 +64,10 @@ The first version worked but put the same small ranking bar on screen eight time
 - Every sentence on the page is generated from the data, so it updates when CMS refreshes.
 - The page opens on a random hospital so that no real hospital is featured by default, and it carries a note that HCAHPS results used in advertising should go through legal and compliance review.
 
+On a phone, each chart row stacks: the topic, score and rank sit on one line with the band chart below it. The "since 2024" column is hidden at that width to keep the rows readable.
+
+<img src="screenshots/chart-phone.jpg" width="300" alt="The main chart on a phone: each topic with its score, rank and band chart">
+
 **What I cut:** the linear score, the 9-bar driver chart, the repeated ranking bars, and a rule that would have hidden gaps smaller than survey noise (showing the points next to each gap does that job more honestly).
 
 ## How I checked the numbers
