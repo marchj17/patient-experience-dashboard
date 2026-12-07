@@ -84,4 +84,4 @@ What this means for the dashboard:
 **Phase 6: Case study and README.** Include the accuracy checks and what they caught. Problem, data, the 2025 survey-change decision, design choices (what was cut and why), screenshots and a link.
 
 ## Current status
-Phases 0–5 are done and all four accuracy checks pass (docs/accuracy-log.md). Phase 6: README and case study written; the dashboard is published with GitHub Pages from `site/` (.github/workflows/pages.yml). Still open: confirm the Care Compare data date for check 2, (`src/download.py` re-downloads the data on each CMS refresh).
+Phases 0–5 are done and all four accuracy checks pass (docs/accuracy-log.md). Phase 6: README and case study written; the dashboard is published with GitHub Pages from `site/` (.github/workflows/pages.yml). `src/download.py` re-downloads the data on each CMS refresh. Still open: confirm the Care Compare data date for check 2.
