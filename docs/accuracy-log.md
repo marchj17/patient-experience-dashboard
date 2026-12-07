@@ -99,3 +99,5 @@
 - Add one line to `docs/methods.md` saying that all rounding is half to even (pandas/numpy). This matters most for percentiles and typical ranges that land on exact halves. Alternatively, switch to half-up if the displayed numbers should follow everyday rounding. Either is fine; it just needs to be stated.
 - Say in `docs/methods.md` that gap ties are broken on the displayed (1-decimal) distance from the peer average, then measure ID.
 - No change to the numbers is needed.
+
+**Resolved (2026-12-06):** John chose to keep the dashboard's rounding as it is. Both rules are now stated in `docs/methods.md` (the "Rounding" note under Percentile, and the tie-break line under Biggest gaps).

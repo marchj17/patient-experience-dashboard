@@ -28,6 +28,8 @@ Every hospital with published results (3,940 in the 2026-11-12 release) is compa
 ## Percentile
 Percentile = (peers scoring lower + half of peers scoring the same) ÷ peers × 100, with the hospital itself counted in the group.
 Ties count as half because top-box scores are whole numbers and ties are common.
+
+**Rounding (stated 2026-12-06, after check 4).** Percentiles are rounded to whole numbers, and averages and typical ranges to 0.1. All of this uses pandas/numpy's default, which rounds an exact half to the even digit: 48.5 shows as 48 and 78.25 as 78.2. Everyday half-up rounding would show 66 peer and 160 state percentiles 1 point higher, and none of those changes a gap call.
 Read "72nd percentile among acute care hospitals with 300+ surveys" as: scored higher than about 72% of that group, counting ties as half.
 
 ## Typical range (the dashboard's grey band, added 2026-12-06)
@@ -38,7 +40,7 @@ Read "72nd percentile among acute care hospitals with 300+ surveys" as: scored h
 ## Biggest gaps (decided 2026-12-06)
 - **What's ranked:** only the 9 care topics. "Rated the hospital 9 or 10" and "Would definitely recommend" are headline outcomes, not gaps, because they are results of care rather than something a CMO acts on directly.
 - **How they're ranked:** by peer percentile, lowest first (`gap_rank` 1–9 in `topbox.csv`).
-  - Ties go to the topic furthest below the peer mean in points, then to measure ID so the order is stable.
+  - Ties go to the topic furthest below the peer mean in points, then to measure ID so the order is stable. The points are the displayed 1-decimal figure, so two topics that both show "0.9 below" count as tied, and their order follows measure ID.
 - **Wording:** a topic is only called a "gap" if it is below the peer median (peer percentile under 50).
   - In this release, 589 hospitals have no care topic below their peer median. For them the dashboard should say "no topic below peers" rather than list strengths as gaps.
 - **Other comparison groups:** the dashboard's "Compare with" menu also offers the hospital's state and all U.S. hospitals. These use the same rule, with state or national percentiles, and points measured against CMS's published state or national average (`src/export.py`). Hospitals with no care topic below the middle: 760 against their state and 784 nationally.
