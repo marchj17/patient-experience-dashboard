@@ -103,3 +103,5 @@
 - No change to the numbers is needed.
 
 **Resolved (2026-12-06):** John chose to keep the dashboard's rounding as it is. Both rules are now stated in `docs/methods.md` (the "Rounding" note under Percentile, and the tie-break line under Biggest gaps).
+
+**Re-run against the deployed site (2026-12-06):** `derive.py` was run again. The raw files' SHA-256 still matched and `results.json` came out byte-identical. The `data.json` served at https://marchj17.github.io/patient-experience-dashboard/data.json was downloaded (SHA-256 `49f1fea5…c9e8d`). It is byte-identical to `site/data.json` in the repo. `compare.py <downloaded file>` gave the same result: 1,159 of 1,163 matched, plus the same 4 known differences from rounding and the tie-break (rows 1–4 above). **Still PASS.**

@@ -1,6 +1,6 @@
 """Phase 5 step 2: compare the frozen independent results with what the dashboard ships (site/data.json).
 
-Run: .venv/bin/python independent-check/compare.py   (exit code 1 if any number differs)
+Run: .venv/bin/python independent-check/compare.py [path/to/data.json]   (exit code 1 if any number differs)
 1-decimal figures may differ by 0.05 (rounding); r values by 0.0005 (shipped at 3 decimals); all else exact.
 """
 import json, sys
@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 mine = json.loads((ROOT / "independent-check/results.json").read_text())
-site = json.loads((ROOT / "site/data.json").read_text())
+site = json.loads(Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / "site/data.json").read_text())
 
 ids = [m["id"] for m in site["measures"]]
 TOPICS = [m["id"] for m in site["measures"] if not m["outcome"]]
