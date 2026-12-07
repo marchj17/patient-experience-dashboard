@@ -23,6 +23,8 @@ Every hospital with published results (3,940 in the 2026-11-12 release) is compa
   The group actually used is always named on screen.
 - **Peer averages are simple means of hospitals**, the same method that reproduces CMS's state figures (see [accuracy-log.md](accuracy-log.md)).
 - **State and national averages are CMS's published figures**, not our recalculation. We can't reproduce CMS's question-level figures exactly (accuracy-log.md, check 1).
+- **Which hospitals appear (checked 2026-12-06):** every hospital in CMS's HCAHPS file, 4,787 in all, including the 847 with no published results for this period. CMS's hospital list has 5,435 hospitals; the other 648 aren't in the HCAHPS file: 632 psychiatric hospitals, 11 cancer hospitals and 5 long-term care hospitals. CMS publishes the cancer hospitals' survey results in a separate dataset ("Patient Survey (PCH - HCAHPS) PPS-Exempt Cancer Hospital"), which the dashboard doesn't use. HCAHPS surveys adult patients only.
+- **Names are CMS's legal names,** which can differ from the brand people know. For example, VCU Medical Center in Richmond is listed as "Medical College of Virginia Hospitals" (490032). CMS's files have no health-system field, so searching for a system name finds only hospitals with that name in their legal name.
 - **Who is included:** VA, DoD and footnoted small hospitals are included in every comparison group, as they are in CMS's averages. A hospital's own result carries its CMS footnote ("use with caution" for under 100 surveys).
 
 ## Percentile

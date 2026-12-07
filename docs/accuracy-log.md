@@ -73,6 +73,8 @@
 - **VA hospitals (2):** shown with scores, as in our data.
 - **State and national averages:** CMS's published figures match what Care Compare displays, which supports using them on the dashboard (see Check 1).
 
+**Data date confirmed.** John confirmed that Care Compare showed "Data last updated: November 12, 2026" during the check, the same release as our files.
+
 **Limit.** Every value matched exactly, so this check found nothing to fix. It covers 11 hospitals, so it confirms the pipeline reads CMS's file correctly. The automated checks (Check 3) cover every row.
 
 ## Check 4 — Independent numbers check
