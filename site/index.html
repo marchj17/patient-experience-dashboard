@@ -35,6 +35,7 @@
   input:focus-visible, select:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
   #search { width: 360px; max-width: 80vw; }
   .combo { position: relative; display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 16px; color: var(--ink-3); }
+  .search-note { margin: 0; max-width: min(360px, 80vw); }
   #results { position: absolute; top: 64px; left: 0; z-index: 10; width: max(100%, 440px); max-width: 92vw; max-height: 400px; overflow-y: auto;
     margin: 0; padding: 4px; list-style: none; background: var(--card); border: 1px solid var(--hair); border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06); }
   #results li { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 14px; line-height: 20px; color: var(--ink); }
@@ -116,8 +117,9 @@
     <div class="controls">
       <div class="combo">
         <label for="search">Hospital</label>
-        <input id="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="results"
+        <input id="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="results" aria-describedby="search-note"
           placeholder="Search by name or city" autocomplete="off" spellcheck="false">
+        <p id="search-note" class="search-note">Medicare lists hospitals by legal name, which may differ from the name you know. If a search finds nothing, try the city.</p>
         <ul id="results" role="listbox" aria-label="Matching hospitals" hidden></ul>
       </div>
       <label>Compare with
